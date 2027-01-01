@@ -197,3 +197,65 @@ certDialog.addEventListener('close', () => document.body.classList.remove('cert-
 certDialog.addEventListener('click', event => {
   if (event.target === certDialog) certDialog.close();
 });
+
+// blog search and category filters
+const blogSearch = document.getElementById('blog-search');
+const blogItems = [...document.querySelectorAll('[data-blog-item]')];
+const blogCategoryButtons = [...document.querySelectorAll('[data-blog-category]')];
+const blogResultCount = document.getElementById('blog-result-count');
+const blogEmpty = document.getElementById('blog-empty');
+let activeBlogCategory = 'all';
+const filterBlog = () => {
+  const query = blogSearch.value.trim().toLowerCase();
+  let visible = 0;
+  blogItems.forEach(item => {
+    const categoryMatch = activeBlogCategory === 'all' || item.dataset.category.split(' ').includes(activeBlogCategory);
+    const searchMatch = item.textContent.toLowerCase().includes(query);
+    item.hidden = !(categoryMatch && searchMatch);
+    if (!item.hidden) visible++;
+  });
+  blogResultCount.textContent = `${String(visible).padStart(2, '0')} tulisan`;
+  blogEmpty.hidden = visible > 0;
+};
+blogSearch.addEventListener('input', filterBlog);
+blogItems.forEach(item => {
+  item.tabIndex = 0;
+  item.setAttribute('role', 'button');
+  item.setAttribute('aria-pressed', 'false');
+  item.addEventListener('click', () => {
+    blogItems.forEach(card => {
+      const selected = card === item;
+      card.classList.toggle('selected', selected);
+      card.setAttribute('aria-pressed', String(selected));
+    });
+  });
+  item.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      item.click();
+    }
+  });
+});
+blogCategoryButtons.forEach(button => button.addEventListener('click', () => {
+  activeBlogCategory = button.dataset.blogCategory;
+  blogCategoryButtons.forEach(item => item.classList.toggle('active', item === button));
+  filterBlog();
+}));
+filterBlog();
+
+// Highlight navigation item for section crossing viewport center
+const sectionNav = [...document.querySelectorAll('nav a[href^="#"]')]
+  .map(link => ({ link, section: document.querySelector(link.getAttribute('href')) }))
+  .filter(entry => entry.section);
+const navObserver = new IntersectionObserver(entries => {
+  const current = entries.filter(entry => entry.isIntersecting)
+    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+  if (!current) return;
+  sectionNav.forEach(({ link, section }) => {
+    const active = section === current.target;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+sectionNav.forEach(({ section }) => navObserver.observe(section));

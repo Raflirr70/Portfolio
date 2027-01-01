@@ -19,6 +19,8 @@
     <li><a href="#profile">Home</a></li>
     <li><a href="#portfolio">Work</a></li>
     <li><a href="#story">Experiences</a></li>
+    <li><a href="#thelab-playground">The Labs</a></li>
+    <li><a href="#blog">Blog</a></li>
     <li><a href="#outro">Contact</a></li>
   </ul>
 </nav>
@@ -258,12 +260,65 @@
         <h2>BLOG<span class="lab-accent">.</span></h2>
       </div>
     </div>
-    <article class="blog-card">
-      <span class="lab-kicker">THE NOTEBOOK</span>
-      <h3>Catatan proses dan hal yang sedang saya pelajari.</h3>
-      <p>Artikel seputar project, eksperimen, dan pengembangan web akan hadir di sini.</p>
-      <span class="experiment-note">COMING SOON</span>
-    </article>
+    <div class="blog-layout">
+      <aside class="blog-sidebar" aria-label="Pencarian dan kategori blog">
+        <label class="blog-search-label" for="blog-search">CARI ARTIKEL</label>
+        <input id="blog-search" type="search" placeholder="Cari topik..." autocomplete="off">
+        <h3>KATEGORI</h3>
+        <div class="blog-categories">
+          <button type="button" class="active" data-blog-category="all">Semua <span>08</span></button>
+          <button type="button" data-blog-category="linux">Linux <span>02</span></button>
+          <button type="button" data-blog-category="homelab">Homelab <span>01</span></button>
+          <button type="button" data-blog-category="career">Karier <span>02</span></button>
+          <button type="button" data-blog-category="ai">AI <span>01</span></button>
+          <button type="button" data-blog-category="developer">Developer <span>05</span></button>
+        </div>
+      </aside>
+      <div class="blog-results">
+        <div class="blog-results-head"><span>ARTIKEL</span><span id="blog-result-count">08 tulisan</span></div>
+        <article class="blog-card" data-blog-item data-category="linux developer">
+          <span class="blog-card-number">01 / LINUX</span>
+          <h3>Kustomisasi Linux untuk Developer: Tampilan Nyaman, RAM Tetap Ringan</h3>
+          <p>Menata desktop Linux agar nyaman dipakai kerja tanpa memenuhi memori dengan efek dan layanan yang tidak perlu.</p>
+        </article>
+        <article class="blog-card" data-blog-item data-category="linux developer">
+          <span class="blog-card-number">02 / LINUX</span>
+          <h3>Dari Windows ke Linux: Alasan dan Pengalaman Migrasi</h3>
+          <p>Hal yang mendorong perpindahan, kendala kompatibilitas yang ditemui, dan kebiasaan baru setelah migrasi.</p>
+        </article>
+        <article class="blog-card" data-blog-item data-category="homelab developer">
+          <span class="blog-card-number">03 / HOMELAB</span>
+          <h3>Membangun Home Server: Catatan dari Setup sampai Pemakaian Harian</h3>
+          <p>Merancang server rumahan, memilih layanan, mengatur akses, dan menjaga sistem tetap mudah dirawat.</p>
+        </article>
+        <article class="blog-card" data-blog-item data-category="career">
+          <span class="blog-card-number">04 / KARIER</span>
+          <h3>Tiga Tahun Menjadi Asisten Laboratorium: Pelajaran dan Tantangan</h3>
+          <p>Pengalaman membantu praktikum, mendampingi mahasiswa, dan menjaga kegiatan laboratorium berjalan lancar.</p>
+        </article>
+        <article class="blog-card" data-blog-item data-category="ai developer">
+          <span class="blog-card-number">05 / AI</span>
+          <h3>AI Agents dan Masa Depan Programmer: Apakah Developer Akan Tergantikan?</h3>
+          <p>Melihat kemampuan agent AI secara realistis: pekerjaan yang terbantu, batasannya, dan peran manusia dalam rekayasa software.</p>
+        </article>
+        <article class="blog-card" data-blog-item data-category="developer">
+          <span class="blog-card-number">06 / DEVELOPER</span>
+          <h3>Membangun Portfolio yang Menunjukkan Cara Berpikir</h3>
+          <p>Mengubah daftar project menjadi cerita singkat tentang masalah, keputusan teknis, dan hasil yang dibuat.</p>
+        </article>
+        <article class="blog-card" data-blog-item data-category="developer">
+          <span class="blog-card-number">07 / DEVELOPER</span>
+          <h3>Debugging Tanpa Menebak: Membaca Error dan Menemukan Akar Masalah</h3>
+          <p>Langkah kecil untuk mereproduksi bug, mempersempit penyebab, lalu memverifikasi perbaikannya.</p>
+        </article>
+        <article class="blog-card" data-blog-item data-category="career">
+          <span class="blog-card-number">08 / KARIER</span>
+          <h3>Isu, Skill, dan Adaptasi: Bekal Menghadapi Perubahan Teknologi</h3>
+          <p>Mengikuti isu teknologi tanpa kehilangan fokus pada skill dasar dan kemampuan belajar yang tahan lama.</p>
+        </article>
+        <p class="blog-empty" id="blog-empty" hidden>Artikel tidak ditemukan.</p>
+      </div>
+    </div>
   </div>
 </section>
 
