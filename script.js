@@ -29,6 +29,7 @@ const clonedProjects = originalProjects.slice(0, 4).map(project => {
 });
 track.append(...clonedProjects);
 const projects = [...originalProjects, ...clonedProjects];
+const isMobileProjectLayout = matchMedia('(max-width: 600px)');
 const dotsContainer = document.getElementById('portfolio-dots');
 const projectDots = originalProjects.map((project, index) => {
   const dot = document.createElement('button');
@@ -44,14 +45,14 @@ let autoTimer;
 let portfolioVisible = false;
 const scheduleAutoAdvance = () => {
   clearTimeout(autoTimer);
-  if (portfolioVisible) autoTimer = setTimeout(() => advanceProject(), 10000);
+  if (!isMobileProjectLayout.matches && portfolioVisible) autoTimer = setTimeout(() => advanceProject(), 10000);
 };
 const setActiveProject = index => {
   activeProjectIndex = index;
   projects.forEach((project, i) => {
-    const visible = i >= index && i < index + 4;
+    const visible = isMobileProjectLayout.matches ? i < originalProjects.length : i >= index && i < index + 4;
     project.classList.toggle('is-highlight', i === index);
-    project.classList.toggle('is-dim', i !== index);
+    project.classList.toggle('is-dim', !isMobileProjectLayout.matches && i !== index);
     project.classList.toggle('is-hidden', !visible);
   });
   projectDots.forEach((dot, i) => {
@@ -126,6 +127,7 @@ addEventListener('mousemove', event => {
   if (dragged) track.scrollLeft = sl - dx;
 });
 projects.forEach((project, index) => project.addEventListener('click', event => {
+  if (isMobileProjectLayout.matches) return;
   if (suppressClick) {
     event.preventDefault();
     suppressClick = false;
