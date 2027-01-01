@@ -17,20 +17,123 @@ const io = new IntersectionObserver(es => {
 }, { threshold: .12 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// horizontal track nav + drag
+// four-project carousel with automatic highlight
 const track = document.getElementById('hscroll');
-const step = () => track.firstElementChild.offsetWidth + 28;
-document.getElementById('nextBtn').addEventListener('click', () =>
-  track.scrollBy({ left: step(), behavior: 'smooth' }));
-document.getElementById('prevBtn').addEventListener('click', () =>
-  track.scrollBy({ left: -step(), behavior: 'smooth' }));
-let down = false, sx = 0, sl = 0;
-track.addEventListener('mousedown', e => { down = true; sx = e.clientX; sl = track.scrollLeft; });
-addEventListener('mouseup', () => down = false);
-addEventListener('mousemove', e => {
-  if (!down) return;
-  track.scrollLeft = sl - (e.clientX - sx);
+const originalProjects = [...track.querySelectorAll('.proj')];
+const clonedProjects = originalProjects.slice(0, 4).map(project => {
+  const clone = project.cloneNode(true);
+  clone.classList.add('in', 'project-clone');
+  clone.setAttribute('aria-hidden', 'true');
+  clone.tabIndex = -1;
+  return clone;
 });
+track.append(...clonedProjects);
+const projects = [...originalProjects, ...clonedProjects];
+const dotsContainer = document.getElementById('portfolio-dots');
+const projectDots = originalProjects.map((project, index) => {
+  const dot = document.createElement('button');
+  dot.type = 'button';
+  dot.setAttribute('aria-label', `Tampilkan project ${index + 1}: ${project.querySelector('h3').textContent}`);
+  dot.addEventListener('click', () => scrollToProject(index));
+  dotsContainer.append(dot);
+  return dot;
+});
+let activeProjectIndex = 0;
+let wrapTimer;
+let autoTimer;
+let portfolioVisible = false;
+const scheduleAutoAdvance = () => {
+  clearTimeout(autoTimer);
+  if (portfolioVisible) autoTimer = setTimeout(() => advanceProject(), 10000);
+};
+const setActiveProject = index => {
+  activeProjectIndex = index;
+  projects.forEach((project, i) => {
+    const visible = i >= index && i < index + 4;
+    project.classList.toggle('is-highlight', i === index);
+    project.classList.toggle('is-dim', i !== index);
+    project.classList.toggle('is-hidden', !visible);
+  });
+  projectDots.forEach((dot, i) => {
+    const active = i === index % originalProjects.length;
+    dot.classList.toggle('active', active);
+    if (active) dot.setAttribute('aria-current', 'true');
+    else dot.removeAttribute('aria-current');
+  });
+};
+const currentProject = () => {
+  const start = track.getBoundingClientRect().left + parseFloat(getComputedStyle(track).scrollPaddingLeft);
+  return projects.reduce((best, project, index) =>
+    Math.abs(project.getBoundingClientRect().left - start) < Math.abs(projects[best].getBoundingClientRect().left - start) ? index : best, 0);
+};
+const scrollToProject = index => {
+  const next = (index + projects.length) % projects.length;
+  setActiveProject(next);
+  const target = projects[next];
+  const trackLeft = track.getBoundingClientRect().left;
+  const leftInset = parseFloat(getComputedStyle(track).scrollPaddingLeft);
+  const targetLeft = track.scrollLeft + target.getBoundingClientRect().left - trackLeft - leftInset;
+  track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  clearTimeout(wrapTimer);
+  if (next >= originalProjects.length) {
+    wrapTimer = setTimeout(() => {
+      track.scrollLeft = 0;
+      setActiveProject(0);
+    }, 650);
+  }
+  scheduleAutoAdvance();
+};
+const advanceProject = () => scrollToProject(activeProjectIndex + 1);
+setActiveProject(0);
+const portfolioObserver = new IntersectionObserver(([entry]) => {
+  portfolioVisible = entry.isIntersecting;
+  if (portfolioVisible) scheduleAutoAdvance();
+  else clearTimeout(autoTimer);
+}, { threshold: .15 });
+portfolioObserver.observe(document.getElementById('portfolio'));
+let scrollSync;
+track.addEventListener('scroll', () => {
+  clearTimeout(scrollSync);
+  scrollSync = setTimeout(() => {
+    setActiveProject(currentProject());
+    scheduleAutoAdvance();
+  }, 120);
+}, { passive: true });
+let down = false, dragged = false, suppressClick = false, sx = 0, sl = 0;
+track.addEventListener('mousedown', event => {
+  if (event.button !== 0) return;
+  down = true;
+  dragged = false;
+  sx = event.clientX;
+  sl = track.scrollLeft;
+});
+addEventListener('mouseup', () => {
+  if (!down) return;
+  down = false;
+  track.classList.remove('is-dragging');
+  if (dragged) {
+    suppressClick = true;
+    setTimeout(() => suppressClick = false, 0);
+  }
+});
+addEventListener('mousemove', event => {
+  if (!down) return;
+  const dx = event.clientX - sx;
+  if (Math.abs(dx) > 5) {
+    dragged = true;
+    track.classList.add('is-dragging');
+  }
+  if (dragged) track.scrollLeft = sl - dx;
+});
+projects.forEach((project, index) => project.addEventListener('click', event => {
+  if (suppressClick) {
+    event.preventDefault();
+    suppressClick = false;
+  } else if (index !== activeProjectIndex) {
+    event.preventDefault();
+    scrollToProject(index);
+  }
+}));
 
 // stacked photo: click cycles layers, rebuild dots
 const storyStacks = () => document.querySelectorAll('.story-row .stack');
@@ -55,3 +158,42 @@ const cycle = st => {
   slides.forEach((t, i) => t.classList.toggle('active', i === next));
 };
 storyStacks().forEach(st => st.addEventListener('click', () => cycle(st)));
+
+// experience tabs
+const experienceTabs = [...document.querySelectorAll('.experience-tab')];
+const activateExperienceTab = (tab, focus = false) => {
+  experienceTabs.forEach(item => {
+    const active = item === tab;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-selected', active);
+    item.tabIndex = active ? 0 : -1;
+    document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+  });
+  if (focus) tab.focus();
+};
+experienceTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => activateExperienceTab(tab));
+  tab.addEventListener('keydown', event => {
+    const last = experienceTabs.length - 1;
+    const next = event.key === 'ArrowRight' ? (index + 1) % experienceTabs.length
+      : event.key === 'ArrowLeft' ? (index + last) % experienceTabs.length
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? last : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    activateExperienceTab(experienceTabs[next], true);
+  });
+});
+
+// certificate template preview
+const certDialog = document.getElementById('cert-dialog');
+document.querySelectorAll('.cert-open').forEach(button => button.addEventListener('click', () => {
+  document.getElementById('cert-dialog-title').textContent = button.dataset.certTitle;
+  document.body.classList.add('cert-dialog-open');
+  certDialog.showModal();
+}));
+certDialog.querySelector('.cert-dialog-close').addEventListener('click', () => certDialog.close());
+certDialog.addEventListener('close', () => document.body.classList.remove('cert-dialog-open'));
+certDialog.addEventListener('click', event => {
+  if (event.target === certDialog) certDialog.close();
+});

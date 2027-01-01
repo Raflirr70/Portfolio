@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1060" viewBox="0 0 1200 1060">
+<rect width="1200" height="1060" fill="#141417"/>
+<style>.title{font:700 30px Arial;fill:#f4f0e5}.sub{font:14px Arial;fill:#a7a39a}.label{font:700 13px Arial;letter-spacing:2px;fill:#777}.h{font:700 21px Arial;fill:#17171a}.p{font:14px Arial;fill:#5d5b58}.sm{font:12px Arial;fill:#666}.tag{font:700 11px Arial;letter-spacing:1px;fill:#f4f0e5}.num{font:700 22px Arial;fill:#17171a}</style>
+<text x="48" y="58" class="title">EXPERIENCES — DESIGN OPTIONS</text><text x="48" y="84" class="sub">Isi sama, tampilan berbeda. Pilih satu sebelum implementasi.</text>
+<!-- A -->
+<rect x="40" y="115" width="1120" height="285" rx="18" fill="#f4f0e5"/><text x="68" y="151" class="label">01 / TIMELINE</text><text x="68" y="185" class="h">Riwayat berurutan, fokus ke perjalanan</text>
+<line x1="105" y1="225" x2="105" y2="365" stroke="#17171a" stroke-width="2"/><circle cx="105" cy="244" r="8" fill="#d78353"/><circle cx="105" cy="294" r="8" fill="#d78353"/><circle cx="105" cy="344" r="8" fill="#d78353"/>
+<text x="132" y="240" class="sm">2022 — 2026</text><text x="132" y="260" class="h">S1 Teknik Informatika</text><text x="132" y="278" class="p">Universitas Suryakancana</text>
+<text x="132" y="290" class="sm">SERTIFIKASI</text><text x="132" y="310" class="h">Web Development · Docker & Kubernetes · Junior Backend</text><text x="132" y="328" class="p">Bisa AI</text>
+<text x="132" y="340" class="sm">3 TAHUN</text><text x="132" y="360" class="h">Asisten Laboratorium Komputer</text><text x="132" y="378" class="p">AslabTIF</text>
+<!-- B -->
+<rect x="40" y="425" width="1120" height="285" rx="18" fill="#f4f0e5"/><text x="68" y="461" class="label">02 / GRID CARDS</text><text x="68" y="495" class="h">Tiga kartu seimbang, ringkas dan langsung terbaca</text>
+<rect x="68" y="520" width="330" height="160" rx="12" fill="#fffdf8" stroke="#d7d2c7"/><rect x="435" y="520" width="330" height="160" rx="12" fill="#fffdf8" stroke="#d7d2c7"/><rect x="802" y="520" width="330" height="160" rx="12" fill="#fffdf8" stroke="#d7d2c7"/>
+<text x="90" y="549" class="label">PENDIDIKAN</text><text x="90" y="590" class="h">S1 Teknik Informatika</text><text x="90" y="616" class="p">Universitas Suryakancana</text><text x="90" y="651" class="sm">2022 — 2026</text>
+<text x="457" y="549" class="label">SERTIFIKASI</text><text x="457" y="582" class="p">Web Development</text><text x="457" y="608" class="p">Docker & Kubernetes</text><text x="457" y="634" class="p">Junior Backend · Bisa AI</text>
+<text x="824" y="549" class="label">PENGALAMAN KERJA</text><text x="824" y="590" class="h">Asisten Laboratorium</text><text x="824" y="616" class="p">Komputer · AslabTIF</text><text x="824" y="651" class="sm">3 TAHUN</text>
+<!-- C -->
+<rect x="40" y="735" width="1120" height="285" rx="18" fill="#f4f0e5"/><text x="68" y="771" class="label">03 / TAB NAVIGATION</text><text x="68" y="805" class="h">Satu panel besar, kategori dipilih lewat tab</text>
+<rect x="68" y="831" width="1064" height="155" rx="12" fill="#fffdf8" stroke="#d7d2c7"/><rect x="89" y="850" width="165" height="38" rx="19" fill="#17171a"/><text x="113" y="874" class="tag">PENDIDIKAN</text><rect x="266" y="850" width="165" height="38" rx="19" fill="#ece8df"/><text x="288" y="874" class="sm">SERTIFIKASI</text><rect x="443" y="850" width="200" height="38" rx="19" fill="#ece8df"/><text x="465" y="874" class="sm">PENGALAMAN KERJA</text>
+<text x="95" y="931" class="h">S1 Teknik Informatika</text><text x="95" y="958" class="p">Universitas Suryakancana</text><text x="958" y="944" class="num">2022 — 2026</text>
+</svg>
