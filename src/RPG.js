@@ -1,59 +1,4 @@
-(() => {
-  'use strict';
-
-  const host = document.querySelector('#thelab-playground .wrap');
-  if (!host || document.querySelector('#rpg-game')) return;
-
-  const style = document.createElement('style');
-  style.textContent = `
-    #rpg-launch{margin:22px 0 0;padding:12px 20px;border:1px solid #c6f36b;background:var(--accent);color:#111115;border-radius:40px;font:600 13px 'Space Grotesk',sans-serif;cursor:pointer}
-    #rpg-game-popup{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 28px);margin:auto;padding:0;color:#172019;background:#f7f8f4;border:1px solid #fff;border-radius:12px;box-shadow:0 18px 70px #000b;overflow:hidden}
-    #rpg-game-popup::backdrop{background:#050607c9;backdrop-filter:blur(5px)}#rpg-popup-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:11px 18px;background:linear-gradient(115deg,#fff 0%,#f2f5ee 58%,#e9f1e4 100%);border-bottom:1px solid #cbd8c4;box-shadow:0 3px 12px #17201912;font:14px 'JetBrains Mono',Consolas,monospace}#rpg-popup-head .rg-brand{display:flex;align-items:center;gap:12px;min-width:0}#rpg-popup-head .rg-brand-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#162218;color:#b6f18a;box-shadow:0 3px 10px #16221835;font:bold 13px 'JetBrains Mono',monospace}#rpg-popup-head .rg-brand-kicker{display:block;margin-bottom:2px;color:#687a62;font-size:8px;font-weight:700;letter-spacing:1.8px}#rpg-popup-head h2{margin:0;color:#172019;font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.2px}#rpg-popup-head button{position:relative;flex:0 0 15px;width:15px;height:15px;padding:0;background:#ff5f57;border:1px solid #e0443e;border-radius:50%;box-shadow:inset 0 1px 1px #ffffff80,0 1px 3px #17201925;cursor:pointer}#rpg-popup-head button:hover{background:#ff4b43;transform:scale(1.08)}#rpg-popup-head button::after{content:'×';position:absolute;inset:-2px 0 0;color:#6d1b18;font:12px/14px Arial,sans-serif;opacity:0}#rpg-popup-head button:hover::after{opacity:1}
-    #rpg-game{max-width:600px;margin:12px auto;padding:12px;background:#080b09;color:#c3f4a8;border:1px solid #456b48;border-radius:7px;outline:none;overflow:hidden;font:12px/1.3 'JetBrains Mono',Consolas,monospace}
-    #rpg-game:focus{border-color:#a2e88b}#rpg-game pre{margin:0;white-space:pre;font:inherit;text-shadow:0 0 7px #91ff7150;min-width:max-content}#rpg-game .rg-hint{margin:8px 0 0;color:#8ba18a;font-size:10px}@media(max-width:600px){#rpg-game{font-size:10px;padding:8px}#rpg-popup-head{gap:9px;padding:10px;font-size:11px}}@media(max-width:480px){#rpg-game{font-size:8px}}@media(max-width:360px){#rpg-game{font-size:6px}}@media(max-height:600px) and (min-width:481px){#rpg-game{font-size:9px}}
-  `;
-  document.head.append(style);
-
-  const existingLauncher = host.querySelector('#rpg-launch');
-  const launcher = existingLauncher || document.createElement('button');
-  if (!existingLauncher) {
-    launcher.id = 'rpg-launch';
-    launcher.type = 'button';
-    launcher.textContent = 'Mainkan Game ↗';
-  }
-
-  const popup = document.createElement('dialog');
-  popup.id = 'rpg-game-popup';
-  const header = document.createElement('div');
-  header.id = 'rpg-popup-head';
-  header.innerHTML = '<div class="rg-brand"><span class="rg-brand-icon">&gt;_</span><div><span class="rg-brand-kicker">THELAB / CONSOLE RPG</span><h2>The Last CMD: Repeat</h2></div></div><button type="button" aria-label="Tutup game" title="Tutup game"></button>';
-
-  const root = document.createElement('div');
-  root.id = 'rpg-game';
-  root.tabIndex = 0;
-  root.setAttribute('aria-label', 'RPG console');
-  root.innerHTML = '<pre></pre><div class="rg-hint">Gunakan keyboard untuk memainkan game</div>';
-  popup.append(header, root);
-  host.append(popup);
-  if (!existingLauncher) host.append(launcher);
-  let previousScrollStyle;
-  launcher.addEventListener('click', () => {
-    previousScrollStyle = { html: document.documentElement.style.overflow, body: document.body.style.overflow };
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    popup.showModal();
-    root.focus();
-  });
-  header.querySelector('button').addEventListener('click', () => popup.close());
-  popup.addEventListener('close', () => {
-    if (previousScrollStyle) {
-      document.documentElement.style.overflow = previousScrollStyle.html;
-      document.body.style.overflow = previousScrollStyle.body;
-      previousScrollStyle = null;
-    }
-    launcher.focus();
-  });
-
+export function mountGame(root) {
   const names = ['Knife', 'Long Sword', 'Bow', 'Cross Bow', 'Tongkat', 'Magic Core', 'Armor Ringan', 'Armor Berat'];
   const rand = n => Math.floor(Math.random() * n);
   const random = (min, max) => min + rand(max - min + 1);
@@ -308,7 +253,8 @@
     return 0;
   }
 
-  root.addEventListener('pointerdown', () => root.focus());
+  const events = new AbortController();
+  root.addEventListener('pointerdown', () => root.focus(), { signal: events.signal });
   root.addEventListener('keydown', async event => {
     if (game.busy || game.exit) return;
     if (game.dead) {
@@ -349,7 +295,7 @@
       else if (game.selected === 1) { game.busy = true; await sleepAtHome(); game.busy = false; draw(); }
       else { game.exit = true; game.message = 'Game ended.'; draw(); }
     } else await battleAction(game.selected);
-  });
-
+  }, { signal: events.signal });
   draw();
-})();
+  return () => events.abort();
+}

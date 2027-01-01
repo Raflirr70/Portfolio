@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --color-light: #f4f4f2;
+  --color-dark: #1b1b20;
+  --color-soft: #232329;
+  --color-ink: #101013;
+  --color-accent: #c8ff2e;
+  --breakpoint-*: initial;
+  --breakpoint-phone: 381px;
+  --breakpoint-small: 521px;
+  --breakpoint-tablet: 601px;
+  --breakpoint-wide: 721px;
+  --breakpoint-desktop: 961px;
+  --breakpoint-large: 1101px;
+}
