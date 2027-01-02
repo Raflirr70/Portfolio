@@ -32,16 +32,26 @@ export default function Portfolio() {
   const drag = useRef(null)
   const dragged = useRef(false)
   const moveFrame = useRef(0)
+  const programmatic = useRef(false)
+  const unlockTimer = useRef(0)
 
   function move(index) {
     const list = track.current
     setActive(index)
+    programmatic.current = true
+    clearTimeout(unlockTimer.current)
     cancelAnimationFrame(moveFrame.current)
     moveFrame.current = requestAnimationFrame(() => {
       const target = list.children[index]
       const inset = parseFloat(getComputedStyle(list).scrollPaddingLeft)
       const left = list.scrollLeft + target.getBoundingClientRect().left - list.getBoundingClientRect().left - inset
       list.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
+      unlockTimer.current = setTimeout(() => {
+        programmatic.current = false
+        const start = list.scrollLeft + parseFloat(getComputedStyle(list).scrollPaddingLeft)
+        const distance = el => Math.abs(el.offsetLeft - list.offsetLeft - start)
+        setActive([...list.children].reduce((best, el, i) => distance(el) < distance(list.children[best]) ? i : best, 0))
+      }, 500)
     })
   }
 
@@ -55,7 +65,7 @@ export default function Portfolio() {
       list.scrollLeft = 0
     }
     mobile.addEventListener('change', resize)
-    return () => { observer.disconnect(); mobile.removeEventListener('change', resize); cancelAnimationFrame(moveFrame.current) }
+    return () => { observer.disconnect(); mobile.removeEventListener('change', resize); cancelAnimationFrame(moveFrame.current); clearTimeout(unlockTimer.current) }
   }, [])
 
   useEffect(() => {
@@ -63,6 +73,7 @@ export default function Portfolio() {
     const list = track.current
     let sync
     const scroll = () => {
+      if (programmatic.current) return
       clearTimeout(sync)
       sync = setTimeout(() => {
         const start = list.scrollLeft + parseFloat(getComputedStyle(list).scrollPaddingLeft)
